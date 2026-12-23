@@ -138,4 +138,8 @@ def ℳ' : Model where
 -- Challenge
 
 -- It is not true that, for all A, we can prove that "later A implies A"
-theorem futureIsNotNow : (∀ A, Proof (◇ A ⇒ A)) → False := sorry
+theorem futureIsNotNow : (∀ A, Proof (◇ A ⇒ A)) → False := by
+  intro h
+  have h4 := soundness ℳ' (h 𝕡) four_pm
+  dsimp only [sat, ℳ'] at h4
+  cases h4 ⟨five_pm, ⟨Before.fourbeforefive, IsTrue.yes⟩⟩
