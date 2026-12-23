@@ -1,6 +1,3 @@
 name = "AdventOfProof"
 version = "0.1.0"
-defaultTargets = ["AdventOfProof"]
-
-[[lean_lib]]
-name = "AdventOfProof"
+defaultTargets = []
