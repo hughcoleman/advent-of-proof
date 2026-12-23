@@ -28,16 +28,26 @@ abbrev Loops (e : Nat) : Prop := Undefined (eval e e)
 -- ********* CHALLENGE BEGINS *********
 
 -- 1. Show that a function cannot both halt and loop
-theorem halt_and_loop_false (e : Nat) : Halts e → Loops e → False := 
-  sorry
+theorem halt_and_loop_false (e : Nat) : Halts e → Loops e → False :=
+  fun ⟨x, hx⟩ hl => hl x hx
 
 -- 2. Show that all functions either halt or loop
-theorem halt_or_loop (e : Nat) : Halts e ∨ Loops e := 
-  sorry
+theorem halt_or_loop (e : Nat) : Halts e ∨ Loops e := by
+  by_cases h : Halts e
+  · exact Or.inl h
+  · right
+    intro x hx
+    exact h ⟨x, hx⟩
 
 -- 3. Show that there is no `e` that enumerates `Loops`
-theorem turing (e : Nat) : ¬ Enumerates e Loops :=
-  sorry
+theorem turing (e : Nat) : ¬ Enumerates e Loops := by
+  intro he
+  have h := he e
+  rcases halt_or_loop e with hh | hl
+  · exact halt_and_loop_false e hh (h.mp (Dom.accept hh))
+  · obtain ⟨hd⟩ := h.mpr hl
+    exact halt_and_loop_false e hd hl
+
 
 -- ********* CHALLENGE ENDS ********* --
 
@@ -68,3 +78,4 @@ def Decidable' (P : Nat → Prop) : Prop :=
 theorem turing_full : ¬ Decidable' Halts := by
   intro ⟨_, e, Hen⟩
   exact turing e (fun n => (Hen n).trans loop_iff_not_halt)
+
