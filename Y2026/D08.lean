@@ -53,12 +53,33 @@ theorem eq_to_below {x y : A} (h : x = y) : x ⊑ y := by
   exact below_refl
 
 -- ⊓ is commutative
-theorem meet_comm {p q : A} : p ⊓ q = q ⊓ p := sorry
+theorem meet_comm {p q : A} : p ⊓ q = q ⊓ p := by
+  apply below_antisymm
+    <;> exact meet_glb meet_lb₂ meet_lb₁
 
 -- Triple negation elimination - ¬¬¬p ⊢ ¬p
-theorem tne {p : A} : ((p ⇒ ⊥) ⇒ ⊥) ⇒ ⊥ ⊑ p ⇒ ⊥ := sorry
+theorem tne {p : A} : ((p ⇒ ⊥) ⇒ ⊥) ⇒ ⊥ ⊑ p ⇒ ⊥ := by
+  apply imp_curry
+  refine below_trans ?_ (imp_app (x := (p ⇒ ⊥) ⇒ ⊥))
+  refine meet_glb meet_lb₁ ?_
+  refine below_trans meet_lb₂ ?_
+  apply imp_curry
+  exact below_trans (eq_to_below meet_comm) imp_app
 
 -- ⊓ distributes over ⊔
-theorem meet_distrib_join {p q r : A} : p ⊓ (q ⊔ r) = p ⊓ q ⊔ p ⊓ r := sorry
+theorem meet_distrib_join {p q r : A} : p ⊓ (q ⊔ r) = p ⊓ q ⊔ p ⊓ r := by
+  apply below_antisymm
+  · apply below_trans (y := ((p ⇒ ((p ⊓ q) ⊔ (p ⊓ r))) ⊓ p)) ?_ imp_app
+    refine meet_glb ?_ meet_lb₁
+    refine below_trans (y := (q ⊔ r)) meet_lb₂ ?_
+    apply join_lub
+    all_goals apply imp_curry; rw [meet_comm]
+    · exact join_ub₁
+    · exact join_ub₂
+  · apply join_lub
+    all_goals apply meet_glb; apply meet_lb₁
+    · exact below_trans meet_lb₂ join_ub₁
+    · exact below_trans meet_lb₂ join_ub₂
 
 end Challenge
+
