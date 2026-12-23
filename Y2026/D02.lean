@@ -32,7 +32,23 @@ theorem subs_length {α : Type} (xs : List α) :
 
 -- Challenges
 
+theorem sum_map_sub {α : Type} (x : Int) (f : α → Int) (xs : List α) :
+    (xs.map f).sum + (xs.map (fun s => x - f s)).sum = x * xs.length := by
+  induction xs with
+  | nil => simp
+  | cons x1 xs ih =>
+    simp
+    rw [Int.mul_add, Int.mul_one]
+    omega
+
+theorem altSum_cons (x : Int) (xs : List Int) :
+    altSum (x :: xs) = x - (altSum xs) := by
+  rfl
+
 -- The sum of alternating sums of x ∷ xs only depends on x
 theorem altSum_subs (x : Int) (xs : List Int) :
     ((subs (x :: xs)).map altSum).sum = x * 2 ^ xs.length := by
-  sorry
+  simp only [subs, List.map_append, List.sum_append, List.map_map,
+    Function.comp_def, altSum_cons, sum_map_sub, subs_length]
+  rfl
+
