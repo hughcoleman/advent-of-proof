@@ -25,4 +25,49 @@ def close (P : List (Actions M) → Prop) (t : List (Actions M)) : Prop := P t �
 
 theorem challenge (msg : M) (t : List (Actions M)) :
     close (par (inp (fun _ ↦ stop)) (out msg stop)) t ↔ t = [] ∨ t = [.out msg, .inp msg] := by
-  sorry
+  constructor
+  · rintro ⟨⟨t₁, t₂, hP, hQ, hI⟩, h_closed⟩
+    rcases hP with rfl | ⟨m, t', rfl, rfl⟩
+    · -- t₁ = []
+      rcases hQ with rfl | ⟨t'', rfl, rfl⟩
+      · -- t₂ = []
+        cases hI
+        left
+        rfl
+      · -- t₂ = [.out msg]
+        cases hI with
+        | cons_right _ _ _ hI' _ =>
+          cases hI'
+          cases h_closed
+    · -- t₁ = [.inp m]
+      rcases hQ with rfl | ⟨t'', rfl, rfl⟩
+      · -- t₂ = []
+        cases hI with
+        | cons_left _ _ _ hI' _ =>
+          cases hI'
+          cases h_closed
+      · -- t₂ = [.out msg]
+        cases hI with
+        | cons_left _ _ _ hI' _ =>
+          cases hI' with
+          | cons_right _ _ _ hI'' _ =>
+            cases hI''
+            cases h_closed
+        | cons_right _ _ _ hI' _ =>
+          cases hI' with
+          | cons_left _ _ _ hI'' _ =>
+            cases hI''
+            cases h_closed
+            right
+            rfl
+  · rintro (rfl | rfl)
+    · refine ⟨⟨[], [], ?_, ?_, interleaves.nil⟩, isClosed.nil⟩
+      · simp [inp]
+      · simp [out]
+    · refine ⟨⟨[.inp msg], [.out msg], ?_, ?_, ?_⟩, isClosed.comm [] msg isClosed.nil⟩
+      · simp [inp, stop]
+      · simp [out, stop]
+      · apply interleaves.cons_right
+        apply interleaves.cons_left
+        exact interleaves.nil
+
