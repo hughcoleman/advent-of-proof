@@ -85,9 +85,44 @@ def ones : Weights Nat := ⟨fun _ => 1, fun _ => 1⟩
 
 -- Challenge
 
+theorem lsum_append (xs ys : List R) : lsum (xs ++ ys) = lsum xs ⊞ lsum ys := by
+  induction xs generalizing ys
+  all_goals simp only [
+    List.nil_append, List.cons_append, lsum, Semiring.zero_add, Semiring.add_assoc, *
+  ]
+
+theorem lsum_mul_left (a : R) (xs : List R) :
+    a ⊠ lsum xs = lsum (xs.map (a ⊠ ·)) := by
+  induction xs
+  all_goals simp only [
+    List.map_nil, List.map_cons, lsum, Semiring.mul_zero, Semiring.mul_add, *
+  ]
+
 -- The DP computes the total weight of all the ways to climb, in every semiring
 theorem dp_correct (W : Weights R) : ∀ (n i : Nat),
-    dp W n i = lsum ((climbs n).map (weight W i)) := by sorry
+    dp W n i = lsum ((climbs n).map (weight W i)) := by
+  intros n i
+  induction n, i using dp.induct with
+  | case1 x
+  | case2 i =>
+    simp only [dp, climbs, List.map, lsum, weight]
+    try rw [Semiring.mul_one] -- case 2
+    rw [Semiring.add_comm, Semiring.zero_add]
+  | case3 n i ih₁ ih₂ =>
+    simp only [dp, climbs, List.map_map, List.map_append, lsum_append,
+      Function.comp_def, weight, lsum_mul_left, ih₁, ih₂]
+
+theorem weight_ones (i : Nat) (ms : List Move) : weight ones i ms = 1 := by
+  induction ms generalizing i with
+  | nil => rfl
+  | cons m ms ih =>
+    cases m <;> simp only [weight, ih] <;> rfl
 
 --  DP count over possible ways to climb the stairs
-theorem dp_counts (n i : Nat) : dp ones n i = (climbs n).length := by sorry
+theorem dp_counts (n i : Nat) : dp ones n i = (climbs n).length := by
+  rw [dp_correct]
+  induction climbs n with
+  | nil => rfl
+  | cons ms climbs' ih =>
+    simp only [List.map_cons, lsum, weight_ones, ih, List.length_cons]
+    exact Nat.add_comm _ _
