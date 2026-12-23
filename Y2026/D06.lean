@@ -53,19 +53,41 @@ def T : Functor₁ where
 def monoid : Monoid₁ where
   T := MonadIsMonoid.T Mn
 
-  μ := sorry
-  
-  η := sorry
+  μ := fun mm => Mn.bind mm id
 
-  μ_nat := sorry
+  η := Mn.ret
 
-  η_nat := sorry
+  μ_nat := by
+    intro _ _ f x
+    dsimp only [T]
+    erw [Mn.bind_assoc, Mn.bind_assoc]
+    apply bind_cong
+    intro x'
+    simp only [Mn.left_id, id]
 
-  assoc := sorry
+  η_nat := by
+    intro _ _ f a
+    dsimp only [T]
+    exact Mn.left_id _ _
 
-  left_unit := sorry
+  assoc := by
+    intro _ x
+    dsimp only [T]
+    erw [Mn.bind_assoc, Mn.bind_assoc]
+    apply bind_cong
+    intro x'
+    simp only [Mn.left_id, id]
 
-  right_unit := sorry
+  left_unit := by
+    intro _ x
+    exact Mn.left_id _ _
+
+  right_unit := by
+    intro _ x
+    dsimp only [T]
+    erw [Mn.bind_assoc]
+    simp [Mn.left_id]
+    exact Mn.right_id _
 
 end MonadIsMonoid
 
@@ -77,12 +99,25 @@ def monad : Monad₁ where
   M    := Mo.T.fob
   ret  := Mo.η
 
-  bind := sorry
+  bind := fun ma f => Mo.μ (Mo.T.fmap f ma)
 
-  left_id := sorry
+  left_id := by
+    intro _ _ a k
+    rw [Mo.η_nat]
+    exact Mo.left_unit _
 
-  right_id := sorry
+  right_id := by
+    intros _ m
+    exact Mo.right_unit _
 
-  bind_assoc := sorry
+  bind_assoc := by
+    intro _ _ _ m k h
+    show Mo.μ (Mo.T.fmap h (Mo.μ (Mo.T.fmap k m)))
+          = Mo.μ (Mo.T.fmap (Mo.μ ∘ Mo.T.fmap h ∘ k) m)
+    rw [Mo.T.fmap_comp, Mo.T.fmap_comp]
+    rw [← Mo.μ_nat]
+    rw [Mo.assoc]
+    rfl
 
 end MonoidIsMonad
+
