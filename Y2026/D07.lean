@@ -94,12 +94,38 @@ def Circuit.SumFree : Circuit → Prop
 
 -- Challenges
 
+theorem fullAdd_correct₂ (a b c : Tern) :
+    (fullAdd a b c).1.toInt = a.toInt + b.toInt + c.toInt - 3 * (fullAdd a b c).2.toInt := by
+  have := fullAdd_correct a b c
+  omega
+
 -- Show that the ripple carry adder is correct
 theorem add_correct (c : Tern) (xs ys : List Tern) :
-    val (add c xs ys) = c.toInt + val xs + val ys := by sorry
+    val (add c xs ys) = c.toInt + val xs + val ys := by
+  have : Z.toInt = 0 := rfl
+  induction c, xs, ys using add.induct
+    <;> simp only [add, val, fullAdd_correct₂, *]
+    <;> omega
+
+theorem sumFree_eval_PP (c : Circuit) (h : c.SumFree) : c.eval P P = P := by
+  induction c with
+  | 𝕒 | 𝕓 => rfl
+  | sum x y ihx ihy =>
+    simp [Circuit.SumFree] at h
+  | cons x y ihx ihy
+  | any x y ihx ihy =>
+    obtain ⟨hx, hy⟩ := h
+    simp [Circuit.eval, ihx hx, ihy hy, cons, any]
 
 -- Show that `sum` is not buildable with any combination of `any` and `cons`
 theorem sum_not_buildable :
-    ¬ ∃ c : Circuit, c.SumFree ∧ (∀ u v, c.eval u v = sum u v) := by sorry
+    ¬ ∃ c : Circuit, c.SumFree ∧ (∀ u v, c.eval u v = sum u v) := by
+  intro ⟨c, ⟨h_sf, h_eval⟩⟩
+  have : P = N := calc
+    P = c.eval P P := by rw [sumFree_eval_PP c h_sf]
+    _ = sum P P    := h_eval P P
+    _ = N          := rfl
+  contradiction
 
 end Ternary
+
