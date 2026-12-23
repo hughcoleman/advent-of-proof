@@ -12,15 +12,27 @@ theorem xor_cancel {n : Nat} (a b : BitVec n) : a ^^^ b ^^^ b = a := by
 
 -- Decrypting an encrypted message recovers the original message.
 theorem otp_correct {n : Nat} (k m : BitVec n) : dec k (enc k m) = m := by
-  sorry
+  unfold enc dec
+  rw [← BitVec.xor_assoc, BitVec.xor_self, BitVec.zero_xor]
 
 -- Reusing a key leaks information - XORing ciphertexts reveals the XOR of their plaintexts.
 theorem otp_reused_key {n : Nat} (k m_1 m_2 : BitVec n) :
     enc k m_1 ^^^ enc k m_2 = m_1 ^^^ m_2 := by
-  sorry
+  unfold enc
+  rw [
+    BitVec.xor_comm k m_1,
+    BitVec.xor_assoc,
+    ← BitVec.xor_assoc k k m_2,
+    BitVec.xor_self,
+    BitVec.zero_xor,
+  ]
 
 -- Exactly one key maps a message m to its ciphertext c.
 -- c reveals nothing about m - perfect secrecy!
 theorem otp_perfect_secrecy {n : Nat} (m c : BitVec n) : 
     ∃ k, enc k m = c ∧ ∀ k', enc k' m = c → k' = k := by
-  sorry
+  refine ⟨c ^^^ m, xor_cancel c m, ?_⟩
+  intro k' h
+  subst h
+  exact (xor_cancel k' m).symm
+
